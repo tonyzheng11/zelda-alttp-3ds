@@ -29,11 +29,11 @@ jobs:
           bash platform/3ds/build.sh
       - name: Verify CIA
         run: |
-          test -s build-3ds/game/Princess-Amelia-ALttP-v*.cia
-          sha256sum build-3ds/game/Princess-Amelia-ALttP-v*.cia
+          test -s build-3ds/game/ALTTP-Princess-Amelia.v*.cia
+          sha256sum build-3ds/game/ALTTP-Princess-Amelia.v*.cia
       - name: Upload CIA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Princess-Amelia-ALttP-CIA
+          name: ALTTP-Princess-Amelia-CIA
           if-no-files-found: error
-          path: build-3ds/game/Princess-Amelia-ALttP-v*.cia
+          path: build-3ds/game/ALTTP-Princess-Amelia.v*.cia

@@ -95,7 +95,7 @@ fi
   cd "${ROOT}"
   "${MAKEROM}" \
     -f cia \
-    -o "${GAME_BUILD}/Princess-Amelia-ALttP-v${VERSION}.cia" \
+    -o "${GAME_BUILD}/ALTTP-Princess-Amelia.v${VERSION}.cia" \
     "-DAPP_ROMFS=${GAME_BUILD}/romfs" \
     -rsf platform/3ds/cia/zelda3.rsf \
     -target t \
@@ -107,4 +107,4 @@ fi
 
 printf 'Ready:\n'
 printf '  %s\n' "${GAME_BUILD}/zelda3-3ds.3dsx"
-printf '  %s\n' "${GAME_BUILD}/Princess-Amelia-ALttP-v${VERSION}.cia"
+printf '  %s\n' "${GAME_BUILD}/ALTTP-Princess-Amelia.v${VERSION}.cia"
