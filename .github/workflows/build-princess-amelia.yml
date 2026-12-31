@@ -1,0 +1,39 @@
+name: Build Princess Amelia CIA
+on:
+  push:
+    branches: [adventure-assist]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install 3DS dependencies and CIA tools
+        run: |
+          dkp-pacman -Sy --noconfirm --needed 3ds-dev 3ds-curl 3ds-jansson 3ds-mbedtls
+          mkdir -p /tmp/cia-tools
+          cd /tmp/cia-tools
+          curl -fL --retry 3 -o bannertool.zip https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip
+          curl -fL --retry 3 -o makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+          unzip -j bannertool.zip linux-x86_64/bannertool -d /opt/devkitpro/tools/bin
+          unzip -j makerom.zip makerom -d /opt/devkitpro/tools/bin
+          chmod +x /opt/devkitpro/tools/bin/bannertool /opt/devkitpro/tools/bin/makerom
+      - name: Build CIA
+        run: |
+          export MAKEROM=/opt/devkitpro/tools/bin/makerom
+          export BANNERTOOL=/opt/devkitpro/tools/bin/bannertool
+          bash platform/3ds/build.sh
+      - name: Verify CIA
+        run: |
+          test -s build-3ds/game/Princess-Amelia-ALttP-v*.cia
+          sha256sum build-3ds/game/Princess-Amelia-ALttP-v*.cia
+      - name: Upload CIA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Princess-Amelia-ALttP-CIA
+          if-no-files-found: error
+          path: build-3ds/game/Princess-Amelia-ALttP-v*.cia

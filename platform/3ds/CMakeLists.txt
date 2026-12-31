@@ -181,8 +181,8 @@ file(REMOVE_RECURSE "${ZELDA3_ROMFS}/scenarios")
 set(ZELDA3_SMDH "${CMAKE_CURRENT_BINARY_DIR}/zelda3-3ds.smdh")
 ctr_generate_smdh(
   OUTPUT "${ZELDA3_SMDH}"
-  NAME "The Legend of Zelda"
-  DESCRIPTION "A Link to the Past 3DS port"
+  NAME "Princess Amelia"
+  DESCRIPTION "A Link to the Past 3DS - Adventure Assist"
   AUTHOR "EstebanPdN"
   ICON "${CMAKE_CURRENT_LIST_DIR}/assets/icon.png"
 )

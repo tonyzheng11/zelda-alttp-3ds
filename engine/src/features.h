@@ -218,6 +218,10 @@ enum {
   kFeatures1_QolInventory = 1u << 10,
   kFeatures1_QolShovel = 1u << 11,
   kFeatures1_QolManaged = 1u << 12,
+  kFeatures1_AssistFairy = 1u << 13,
+  kFeatures1_AssistBombs = 1u << 14,
+  kFeatures1_AssistArrows = 1u << 15,
+  kFeatures1_AssistTime = 1u << 16,
 };
 
 #define enhanced_features0 (*(uint32*)(g_ram+0x64c))

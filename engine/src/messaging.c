@@ -943,18 +943,25 @@ void GameOver_SplatAndFade() {  // 89f3de
   mosaic_inc_or_dec = 0;
   MOSAIC_copy = 3;
 
+  bool virtual_fairy = (enhanced_features1 & kFeatures1_AssistFairy) &&
+                       !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active;
+  int fairy_bottle = -1;
   for (int i = 0; i != 4; i++) {
     if (link_bottle_info[i] == 6) {
-      // rando-exempt: state-shuffle — fairy revive consumes the fairy
-      // (bottle contents 6 → empty 2). Not a grant. (audit.md §0.2.2)
-      link_bottle_info[i] = 2;
-      some_menu_ctr = 12;
-      load_chr_halfslot_even_odd = 15;
-      Graphics_LoadChrHalfSlot();
-      load_chr_halfslot_even_odd = 0;
-      submodule_index = 10;
-      return;
+      fairy_bottle = i;
+      break;
     }
+  }
+  if (virtual_fairy || fairy_bottle >= 0) {
+    // rando-exempt: state-shuffle — vanilla fairy consumption (not a grant).
+    if (!virtual_fairy)
+      link_bottle_info[fairy_bottle] = 2;
+    some_menu_ctr = 12;
+    load_chr_halfslot_even_odd = 15;
+    Graphics_LoadChrHalfSlot();
+    load_chr_halfslot_even_odd = 0;
+    submodule_index = 10;
+    return;
   }
   index_of_changable_dungeon_objs[0] = 0;
   index_of_changable_dungeon_objs[1] = 0;

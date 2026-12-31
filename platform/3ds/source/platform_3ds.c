@@ -5404,7 +5404,7 @@ static void DrawQolListTop(int language,int selected,int first) {
     const char *value=SetupUiText(language,enabled?kUi_On:kUi_Off);
     SetupMenuText(GFX_TOP,value,354-UiFontWidth(value,3),y,3,color);
   }
-  char page_text[16];snprintf(page_text,sizeof(page_text),"%d / 3",page+1);
+  char page_text[16];snprintf(page_text,sizeof(page_text),"%d / %d",page+1,kQolPageCount);
   SetupMenuText(GFX_TOP,page_text,(400-UiFontWidth(page_text,3))/2,kNativeListCounterY,3,SetupRgb565(255,255,255));
   UI_SetLanguage(font_language);
 }
@@ -5419,7 +5419,7 @@ static void DrawSetupQol(void *opaque) {
     const char *notice=SetupUiText(menu->language,kUi_QolRestart);
     SetupMenuText(GFX_BOTTOM,notice,(320-UiFontWidth(notice,3))/2,158,3,SetupRgb565(240,216,112));
   }
-  SetupFooter(menu->language,Qol_Page(menu->selected)>0,Qol_Page(menu->selected)<2,true);
+  SetupFooter(menu->language,Qol_Page(menu->selected)>0,Qol_Page(menu->selected)<kQolPageCount-1,true);
   if(menu->error)SetupMenuText(GFX_BOTTOM,SetupUiText(menu->language,kUi_ErrorSdWrite),20,190,1,white);
   UI_SetLanguage(font_language);
 }

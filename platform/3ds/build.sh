@@ -67,14 +67,20 @@ fi
 
 MAKEROM="${MAKEROM:-${TOOLS_ROOT}/makerom}"
 BANNERTOOL="${BANNERTOOL:-${TOOLS_ROOT}/bannertool}"
+if [[ ! -x "${MAKEROM}" ]] && command -v makerom >/dev/null 2>&1; then
+  MAKEROM="$(command -v makerom)"
+fi
+if [[ ! -x "${BANNERTOOL}" ]] && command -v bannertool >/dev/null 2>&1; then
+  BANNERTOOL="$(command -v bannertool)"
+fi
 if [[ ! -x "${MAKEROM}" || ! -x "${BANNERTOOL}" ]]; then
-  printf '3DSX ready. Set MAKEROM and BANNERTOOL to package the CIA.\n'
-  exit 0
+  printf 'CIA packaging requires makerom and bannertool.\n' >&2
+  exit 1
 fi
 
 "${BANNERTOOL}" makesmdh \
-  -s "The Legend of Zelda" \
-  -l "A Link to the Past 3DS port" \
+  -s "Princess Amelia" \
+  -l "Princess Amelia - A Link to the Past 3DS" \
   -p "EstebanPdN" \
   -i "${ROOT}/platform/3ds/assets/icon.png" \
   -f visible,nosavebackups \
@@ -89,7 +95,7 @@ fi
   cd "${ROOT}"
   "${MAKEROM}" \
     -f cia \
-    -o "${GAME_BUILD}/zelda3-3ds-v${VERSION}.cia" \
+    -o "${GAME_BUILD}/Princess-Amelia-ALttP-v${VERSION}.cia" \
     "-DAPP_ROMFS=${GAME_BUILD}/romfs" \
     -rsf platform/3ds/cia/zelda3.rsf \
     -target t \
@@ -101,4 +107,4 @@ fi
 
 printf 'Ready:\n'
 printf '  %s\n' "${GAME_BUILD}/zelda3-3ds.3dsx"
-printf '  %s\n' "${GAME_BUILD}/zelda3-3ds-v${VERSION}.cia"
+printf '  %s\n' "${GAME_BUILD}/Princess-Amelia-ALttP-v${VERSION}.cia"

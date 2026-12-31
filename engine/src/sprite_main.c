@@ -14350,7 +14350,8 @@ void Sprite_MazeGameGuy(int k) {  // 8dcbf2
     if (save_ow_event_info[BYTE(overworld_screen_index)] & 0x40) {
       Sprite_ShowMessageUnconditional(0xcf);
       sprite_ai_state[k] = 4;
-    } else if (word_7FFE04 < 16) {
+    } else if (word_7FFE04 < (((enhanced_features1 & kFeatures1_AssistTime) &&
+        !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active) ? 31 : 16)) {
       Sprite_ShowMessageUnconditional(0xcd);
       sprite_D[k] = sprite_head_dir[k] = (uint8)link_player_handler_state;  // wtf
       sprite_ai_state[k] = 3;
@@ -20705,7 +20706,8 @@ void Sprite_D5_DigGameGuy(int k) {  // 9dfc38
   case 3:  // start timer
     sprite_ai_state[k]++;
     super_bomb_indicator_unk1 = 0;
-    super_bomb_indicator_unk2 = 30;
+    super_bomb_indicator_unk2 = ((enhanced_features1 & kFeatures1_AssistTime) &&
+        !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active) ? 60 : 30;
     break;
   case 4:  // terminate
     if ((int8)super_bomb_indicator_unk2 > 0 || link_position_mode & 1)

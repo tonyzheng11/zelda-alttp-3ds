@@ -1926,7 +1926,7 @@ static void draw_qol_panel(RectFS r) {
     }
     RectFS *buttons[]={&qol_up,&qol_back,&qol_toggle,&qol_down};
     const char *labels[]={"<",UI_Text(kUi_Back),UI_Text(kUi_Select),">"};
-    for(int i=0;i<4;i++){*buttons[i]=(RectFS){kNativeMenuFooterX[i],202,kNativeMenuFooterW[i],28};draw_settings_row(buttons[i],i==2);if((i==0&&Qol_Page(qol_selected)==0)||(i==3&&Qol_Page(qol_selected)==2))draw_tiny_text(labels[i],buttons[i]->x+(buttons[i]->w-text_width(labels[i],3))/2,UiFontCenteredY(labels[i],3,202,28),3,COL(112,112,112));else draw_button_label(*buttons[i],labels[i],3);}
+    for(int i=0;i<4;i++){*buttons[i]=(RectFS){kNativeMenuFooterX[i],202,kNativeMenuFooterW[i],28};draw_settings_row(buttons[i],i==2);if((i==0&&Qol_Page(qol_selected)==0)||(i==3&&Qol_Page(qol_selected)==kQolPageCount-1))draw_tiny_text(labels[i],buttons[i]->x+(buttons[i]->w-text_width(labels[i],3))/2,UiFontCenteredY(labels[i],3,202,28),3,COL(112,112,112));else draw_button_label(*buttons[i],labels[i],3);}
 
   }
   if(qol_error)draw_text(UI_Text(kUi_ErrorSdWrite),16,190,1);
@@ -1982,7 +1982,7 @@ static void draw_settings(RectFS r) {
       draw_developer_panel(r);
     return;
   }
-  draw_panel_title(r,UI_Text(kUi_Settings),72,66);
+  draw_panel_title(r,"PRINCESS AMELIA",72,66);
   cinema_back_r=(RectFS){r.x+8,r.y+8,56,26};
   draw_settings_row(&cinema_back_r,false);draw_back_arrow(cinema_back_r);
 
@@ -1993,7 +1993,7 @@ static void draw_settings(RectFS r) {
 
   const char *labels[5] = {
     UI_Text(kUi_Screen), UI_Text(kUi_Gameplay),
-    UI_Text(kUi_Developer), UI_Text(kUi_Update), UI_Text(kUi_Restart),
+    UI_Text(kUi_Developer), "ASSIST", UI_Text(kUi_Restart),
   };
   const char *values[5] = { "", "", "", "", NULL };
   for (int i = 0; i < 5; i++) {
@@ -2941,13 +2941,8 @@ settings_tap:
         SS_RequestRestart();
 #endif
       } else if (in_rect(&settings_row_r[3], x, y)) {
-        update_mode = true;
-        update_confirm = update_show_notes = false;
-        update_page = 0;
-#ifdef __3DS__
-        UpdateStatus st; Updater_GetStatus(&st);
-        if (st.state != UPDATE_AVAILABLE) Updater_Check();
-#endif
+        gameplay_mode=false;qol_mode=true;qol_confirm=qol_error=false;
+        qol_select(kQolAssistFairy);
       }
     }
     return;

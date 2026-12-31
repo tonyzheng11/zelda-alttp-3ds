@@ -5,7 +5,9 @@
 #include <stdio.h>
 #include <string.h>
 
-#define QOL_DEFAULTS ((1u << kQolFastSwitch) | (1u << kQolMuteBeep))
+#define QOL_ASSIST_MASK (((1u << kQolCount) - 1) & ~((1u << kQolAssistFairy) - 1))
+#define QOL_DEFAULTS ((1u << kQolFastSwitch) | (1u << kQolMuteBeep) | QOL_ASSIST_MASK)
+#define QOL_LIVE_MASK (((1u << kQolLiveCount) - 1) | QOL_ASSIST_MASK)
 #define QOL_ALL ((1u << kQolCount) - 1)
 static uint32_t selected = QOL_DEFAULTS, active = QOL_DEFAULTS;
 static bool ready;
@@ -21,6 +23,8 @@ static const uint32_t flags1[kQolCount] = {
   [kQolBrightRooms]=kFeatures1_QolBrightRooms, [kQolRepeatBlocks]=kFeatures1_QolRepeatBlocks,
   [kQolBombs99]=kFeatures1_QolBombs99, [kQolArrows99]=kFeatures1_QolArrows99,
   [kQolInventory]=kFeatures1_QolInventory, [kQolShovel]=kFeatures1_QolShovel,
+  [kQolAssistFairy]=kFeatures1_AssistFairy, [kQolAssistBombs]=kFeatures1_AssistBombs,
+  [kQolAssistArrows]=kFeatures1_AssistArrows, [kQolAssistTime]=kFeatures1_AssistTime,
 };
 
 void Qol_LoadPreferences(const char *path) {
@@ -31,7 +35,10 @@ void Qol_LoadPreferences(const char *path) {
     if(file) {
       unsigned version,options;char tail;
       if(fscanf(file,"Z3QOL %u %u %c",&version,&options,&tail)==2 &&
-         version==1 && !(options & ~QOL_ALL)) selected=options;
+         !(options & ~QOL_ALL)) {
+        if (version==2) selected=options;
+        else if (version==1 && !(options & QOL_ASSIST_MASK)) selected=options|QOL_ASSIST_MASK;
+      }
       fclose(file);
     }
   }
@@ -40,18 +47,18 @@ void Qol_LoadPreferences(const char *path) {
 void Qol_LatchForBoot(void) { __atomic_store_n(&active,selected,__ATOMIC_RELEASE); }
 bool Qol_Ready(void) { return ready; }
 bool Qol_Selected(int option) { return option>=0&&option<kQolCount&&(selected&(1u<<option)); }
-bool Qol_NeedsRestart(int option) { return option>=kQolLiveCount&&option<kQolCount; }
+bool Qol_NeedsRestart(int option) { return option>=kQolLiveCount&&option<kQolAssistFairy; }
 bool Qol_IsCapacity(int option) { return option>=kQolBombs99&&option<=kQolWallet9999; }
 const char *Qol_Label(int option) { return UI_Text(kUi_QolFastSwitch+option); }
 const char *Qol_Description(int option) { return UI_Text(kUi_QolDescFastSwitch+option); }
 bool Qol_SetOption(int option,bool enabled) {
   if(option<0||option>=kQolCount||!preferences_path[0])return false;
   uint32_t next=(selected&~(1u<<option))|(enabled?1u<<option:0);
-  char text[64];int len=snprintf(text,sizeof(text),"Z3QOL 1 %u\n",next);
+  char text[64];int len=snprintf(text,sizeof(text),"Z3QOL 2 %u\n",next);
   if(!FileStore_Write(preferences_path,text,(size_t)len))return false;
   selected=next;
   if(!Qol_NeedsRestart(option)) {
-    uint32_t live_mask=(1u<<kQolLiveCount)-1;
+    uint32_t live_mask=QOL_LIVE_MASK;
     uint32_t old=__atomic_load_n(&active,__ATOMIC_ACQUIRE);
     __atomic_store_n(&active,(old&~live_mask)|(selected&live_mask),__ATOMIC_RELEASE);
   }
@@ -68,13 +75,13 @@ uint32_t Qol_Features0(uint32_t previous) {
 }
 uint32_t Qol_Features1(uint32_t previous) { return apply(previous,flags1)|(ready?kFeatures1_QolManaged:0); }
 
-// Three equally spaced pages of five options.
-int Qol_Page(int option) { return option<5?0:option<10?1:2; }
-int Qol_PageFirst(int page) { return page<=0?0:page==1?5:10; }
-int Qol_PageSize(int page) { (void)page;return 5; }
+// Five options per page, with four assists on the final page.
+int Qol_Page(int option) { return option<0?0:option>=kQolCount?kQolPageCount-1:option/5; }
+int Qol_PageFirst(int page) { return page<=0?0:page>=kQolPageCount?kQolAssistFairy:page*5; }
+int Qol_PageSize(int page) { return page==kQolPageCount-1?kQolCount-kQolAssistFairy:5; }
 int Qol_StepPage(int option,int direction) {
   int page=Qol_Page(option),offset=option-Qol_PageFirst(page),next=page+direction;
-  if(next<0)next=0;if(next>2)next=2;
+  if(next<0)next=0;if(next>=kQolPageCount)next=kQolPageCount-1;
   if(offset>=Qol_PageSize(next))offset=Qol_PageSize(next)-1;
   return Qol_PageFirst(next)+offset;
 }

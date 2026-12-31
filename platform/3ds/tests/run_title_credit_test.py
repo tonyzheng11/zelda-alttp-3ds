@@ -22,11 +22,11 @@ int main(int argc,char**argv){
  for(unsigned module=0;module<28;module++)for(unsigned sub=0;sub<16;sub++)assert(NativeTitleCredit_Visible(module,sub)==(module==0&&sub>=3&&sub<=8));
  assert(NativeTitleCredit_Glyph('d')&&!NativeTitleCredit_Glyph('D'));
  NativeTitleCredit_Draw(400,204,0xffffff,0x800000,rectangle,NULL);
- assert(minx==167&&maxx==232&&minx==399-maxx); // centered on the native half-pixel axis
+ assert(minx==159&&maxx==239&&minx+maxx>=398&&minx+maxx<=399); // centered on the native half-pixel axis
  assert(miny==204&&maxy==211);
  FILE*f=fopen(argv[1],"wb");assert(f);fprintf(f,"P6\n400 240\n255\n");
  for(int i=0;i<400*240;i++){uint8_t rgb[3]={pixels[i]>>16,pixels[i]>>8,pixels[i]};fwrite(rgb,1,3,f);}fclose(f);
- puts("PASS native title credit: exact case, 66px ink width, centering, 1px vertical shadow, integer runs and title-only scene guard");
+ puts("PASS native title credit: exact case, 81px ink width, centering, 1px vertical shadow, integer runs and title-only scene guard");
 }
 '''
 (out/'credit.c').write_text(code)

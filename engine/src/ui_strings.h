@@ -63,8 +63,8 @@ enum UiString {
   kUi_TestsHelp, kUi_ScenarioMissing, kUi_CurrentSeed, kUi_LeaveRandomizer,
   kUi_Start, kUi_Change, kUi_NoMods, kUi_Skins, kUi_DeveloperTool, kUi_Continue, kUi_Quit, kUi_Mods, kUi_Loading,
   // Quality of life. Option labels remain contiguous in QolOption order.
-  kUi_QolTitle, kUi_QolFastSwitch, kUi_QolPegasus, kUi_QolKakariko, kUi_QolDimFlashes, kUi_QolFairyHearts, kUi_QolSwordPickup, kUi_QolBrightRooms, kUi_QolMuteBeep, kUi_QolRepeatBlocks, kUi_QolBombs99, kUi_QolArrows99, kUi_QolWallet9999, kUi_QolInventory, kUi_QolShovel, kUi_QolMirror, kUi_QolLive, kUi_QolRestart, kUi_QolRestartQuestion, kUi_QolExcessWarning, kUi_QolHelp,
-  kUi_QolDescFastSwitch, kUi_QolDescPegasus, kUi_QolDescKakariko, kUi_QolDescDimFlashes, kUi_QolDescFairyHearts, kUi_QolDescSwordPickup, kUi_QolDescBrightRooms, kUi_QolDescMuteBeep, kUi_QolDescRepeatBlocks, kUi_QolDescBombs99, kUi_QolDescArrows99, kUi_QolDescWallet9999, kUi_QolDescInventory, kUi_QolDescShovel, kUi_QolDescMirror,
+  kUi_QolTitle, kUi_QolFastSwitch, kUi_QolPegasus, kUi_QolKakariko, kUi_QolDimFlashes, kUi_QolFairyHearts, kUi_QolSwordPickup, kUi_QolBrightRooms, kUi_QolMuteBeep, kUi_QolRepeatBlocks, kUi_QolBombs99, kUi_QolArrows99, kUi_QolWallet9999, kUi_QolInventory, kUi_QolShovel, kUi_QolMirror, kUi_QolAssistFairy, kUi_QolAssistBombs, kUi_QolAssistArrows, kUi_QolAssistTime, kUi_QolLive, kUi_QolRestart, kUi_QolRestartQuestion, kUi_QolExcessWarning, kUi_QolHelp,
+  kUi_QolDescFastSwitch, kUi_QolDescPegasus, kUi_QolDescKakariko, kUi_QolDescDimFlashes, kUi_QolDescFairyHearts, kUi_QolDescSwordPickup, kUi_QolDescBrightRooms, kUi_QolDescMuteBeep, kUi_QolDescRepeatBlocks, kUi_QolDescBombs99, kUi_QolDescArrows99, kUi_QolDescWallet9999, kUi_QolDescInventory, kUi_QolDescShovel, kUi_QolDescMirror, kUi_QolDescAssistFairy, kUi_QolDescAssistBombs, kUi_QolDescAssistArrows, kUi_QolDescAssistTime,
   kUi_Select, kUi_SelectHelp, kUi_LanguageDescription, kUi_MainMenu, kUi_ReturnMainMenu,kUi_Test,kUi_Life,kUi_Magic,
   kUiStringCount,
 };

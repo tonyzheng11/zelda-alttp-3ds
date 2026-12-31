@@ -644,7 +644,6 @@ int main(int argc, char** argv) {
     return 1;
 #endif
 #ifdef __3DS__
-  const char *update_launch_path = argc > 0 ? argv[0] : NULL;
   bool restart_fresh = false;
 #endif
   argc--, argv++;
@@ -892,7 +891,7 @@ restart_3ds_runtime:
 #endif
 
 #ifdef __3DS__
-  Updater_Init(update_launch_path);
+  // Custom edition: do not check for or install upstream updates.
   if (g_config.autosave && !restart_fresh)
 #else
   if (g_config.autosave)

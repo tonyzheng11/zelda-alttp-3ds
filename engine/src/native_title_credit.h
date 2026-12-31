@@ -7,6 +7,12 @@
 // vertical one-pixel shadow. Drawn after composition, without touching ROM/SRAM.
 typedef struct NativeTitleGlyph { char letter; uint8_t width,rows[7]; } NativeTitleGlyph;
 static const NativeTitleGlyph kNativeTitleGlyphs[]={
+  {'A',6,{30,51,51,63,51,51,51}},
+  {'r',4,{0,0,13,14,12,12,12}},
+  {'i',2,{3,0,3,3,3,3,3}},
+  {'c',5,{0,0,15,24,24,24,15}},
+  {'m',7,{0,0,54,127,107,107,107}},
+  {'l',2,{3,3,3,3,3,3,3}},
   {'E',6,{63,48,48,62,48,48,63}},
   {'s',5,{0,0,15,24,14,3,30}},
   {'t',4,{0,6,15,6,6,6,6}},
@@ -29,7 +35,7 @@ static inline bool NativeTitleCredit_Visible(unsigned module,unsigned submodule)
 }
 static inline void NativeTitleCredit_Draw(int screen_width,int y,uint32_t foreground,uint32_t shadow,
                                           NativeTitleCreditRect *draw,void *context){
-  static const char text[]="Esteban PdN";
+  static const char text[]="Princess Amelia";
   int width=-1;
   for(const char *p=text;*p;p++){const NativeTitleGlyph *g=NativeTitleCredit_Glyph(*p);width+=g?g->width+1:4;}
   for(int phase=0;phase<2;phase++){
