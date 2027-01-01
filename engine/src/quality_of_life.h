@@ -9,7 +9,7 @@ enum QolOption {
   kQolFairyHearts, kQolSwordPickup, kQolBrightRooms, kQolMuteBeep,
   kQolRepeatBlocks, kQolBombs99, kQolArrows99, kQolWallet9999,
   kQolInventory, kQolShovel, kQolMirror,
-  kQolAssistFairy, kQolAssistBombs, kQolAssistArrows, kQolAssistTime, kQolCount,
+  kQolAssistFairy, kQolAssistBombs, kQolAssistArrows, kQolAssistTime, kQolAssistSword, kQolCount,
   kQolPageCount = 4,
   kQolLiveCount = kQolBombs99,
 };

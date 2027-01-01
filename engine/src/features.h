@@ -222,6 +222,7 @@ enum {
   kFeatures1_AssistBombs = 1u << 14,
   kFeatures1_AssistArrows = 1u << 15,
   kFeatures1_AssistTime = 1u << 16,
+  kFeatures1_AssistSword = 1u << 17,
 };
 
 #define enhanced_features0 (*(uint32*)(g_ram+0x64c))

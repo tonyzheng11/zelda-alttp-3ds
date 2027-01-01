@@ -25,6 +25,7 @@ static const uint32_t flags1[kQolCount] = {
   [kQolInventory]=kFeatures1_QolInventory, [kQolShovel]=kFeatures1_QolShovel,
   [kQolAssistFairy]=kFeatures1_AssistFairy, [kQolAssistBombs]=kFeatures1_AssistBombs,
   [kQolAssistArrows]=kFeatures1_AssistArrows, [kQolAssistTime]=kFeatures1_AssistTime,
+  [kQolAssistSword]=kFeatures1_AssistSword,
 };
 
 void Qol_LoadPreferences(const char *path) {
@@ -36,7 +37,8 @@ void Qol_LoadPreferences(const char *path) {
       unsigned version,options;char tail;
       if(fscanf(file,"Z3QOL %u %u %c",&version,&options,&tail)==2 &&
          !(options & ~QOL_ALL)) {
-        if (version==2) selected=options;
+        if (version==3) selected=options;
+        else if (version==2) selected=options|(1u << kQolAssistSword);
         else if (version==1 && !(options & QOL_ASSIST_MASK)) selected=options|QOL_ASSIST_MASK;
       }
       fclose(file);
@@ -54,7 +56,7 @@ const char *Qol_Description(int option) { return UI_Text(kUi_QolDescFastSwitch+o
 bool Qol_SetOption(int option,bool enabled) {
   if(option<0||option>=kQolCount||!preferences_path[0])return false;
   uint32_t next=(selected&~(1u<<option))|(enabled?1u<<option:0);
-  char text[64];int len=snprintf(text,sizeof(text),"Z3QOL 2 %u\n",next);
+  char text[64];int len=snprintf(text,sizeof(text),"Z3QOL 3 %u\n",next);
   if(!FileStore_Write(preferences_path,text,(size_t)len))return false;
   selected=next;
   if(!Qol_NeedsRestart(option)) {
@@ -75,7 +77,7 @@ uint32_t Qol_Features0(uint32_t previous) {
 }
 uint32_t Qol_Features1(uint32_t previous) { return apply(previous,flags1)|(ready?kFeatures1_QolManaged:0); }
 
-// Five options per page, with four assists on the final page.
+// Five options per page, including the five assists on the final page.
 int Qol_Page(int option) { return option<0?0:option>=kQolCount?kQolPageCount-1:option/5; }
 int Qol_PageFirst(int page) { return page<=0?0:page>=kQolPageCount?kQolAssistFairy:page*5; }
 int Qol_PageSize(int page) { return page==kQolPageCount-1?kQolCount-kQolAssistFairy:5; }

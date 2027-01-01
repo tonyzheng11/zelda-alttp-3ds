@@ -92,8 +92,19 @@ int main(int argc,char**argv){
  puts("OK blocks: repeated native movement, collision and disabling");
  assert(ZeldaLoadTestScenario(38));apply();link_hearts_filler=0;sprite_type[0]=0xe3;
  set(kQolFairyHearts,true);Sprite_HandleAbsorptionByPlayer(0);assert(link_hearts_filler==80);
- GameOver_InitializeRevivalFairy();assert(link_hearts_filler==80);
- set(kQolFairyHearts,false);GameOver_InitializeRevivalFairy();assert(link_hearts_filler==56);
+ link_magic_power=0;link_magic_filler=9;
+ GameOver_InitializeRevivalFairy();assert(link_hearts_filler==80&&link_magic_power==128&&link_magic_filler==0);
+ set(kQolFairyHearts,false);link_magic_power=17;GameOver_InitializeRevivalFairy();assert(link_hearts_filler==56&&link_magic_power==128);
+ // Exercise the sword damage lookup: type 1, damage category 1, normal damage 2.
+ sprite_type[0]=1;sprite_flags3[0]=0;sprite_state[0]=9;sprite_give_damage[0]=0;
+ uint8 old_damage_entry=enemy_damage_data[17];
+ link_item_in_hand=0;damage_type_determiner=1;enemy_damage_data[17]=1;
+ set(kQolAssistSword,false);Sprite_ApplyCalculatedDamage(0,0x9d);assert(sprite_give_damage[0]==2);
+ sprite_give_damage[0]=0;set(kQolAssistSword,true);Sprite_ApplyCalculatedDamage(0,0x9d);assert(sprite_give_damage[0]==4);
+ sprite_give_damage[0]=0;Sprite_ApplyCalculatedDamage(0,0x20);assert(sprite_give_damage[0]==2);
+ enemy_damage_data[17]=0;sprite_give_damage[0]=0;Sprite_ApplyCalculatedDamage(0,0x9d);assert(sprite_give_damage[0]==0);
+ enemy_damage_data[17]=old_damage_entry;
+ assert(Qol_PageSize(kQolPageCount-1)==5);
  puts("OK fairies: ten hearts in pickups and automatic revival, original seven when off");
  uint16 original[1024],patched[1024],again[1024];unsigned changed=0;
  for(int s=0;s<128;s++) {

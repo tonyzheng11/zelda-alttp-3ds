@@ -1139,6 +1139,11 @@ void GameOver_AnimateChoiceFairy() {  // 89f67a
 void GameOver_InitializeRevivalFairy() {  // 89f6a4
   ConfigureRevivalAncillae();
   link_hearts_filler = (enhanced_features1 & kFeatures1_QolFairyHearts) ? 80 : 56;
+  // Both real and virtual fairy revival restore the normal magic capacity.
+  if (!(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active) {
+    link_magic_power = 128;
+    link_magic_filler = 0;
+  }
   submodule_index += 1;
   overworld_map_state = 0;
 }

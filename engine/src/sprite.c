@@ -4704,6 +4704,14 @@ void Sprite_ApplyCalculatedDamage(int k, int a) {  // 86ed89
   if ((sprite_flags3[k] & 0x40) || sprite_type[k] >= 0xD8)
     return;
   uint8 dmg = MODS_U8(kEnemyDamages, 0x8db8f1)[damage_type_determiner * 8 | enemy_damage_data[sprite_type[k] * 16 | damage_type_determiner]];
+  // 0x9d identifies the sword melee path; the hammer shares it. Values 249-255
+  // are special effects, not HP damage. Preserve those, zero damage, and rando.
+  if (a == 0x9d && !(link_item_in_hand & 10) && dmg > 0 && dmg < 249 &&
+      (enhanced_features1 & kFeatures1_AssistSword) &&
+      !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active) {
+    unsigned doubled = (unsigned)dmg * 2;
+    dmg = doubled > 248 ? 248 : doubled;
+  }
   Sprite_GiveDamage(k, dmg, a);
 }
 
