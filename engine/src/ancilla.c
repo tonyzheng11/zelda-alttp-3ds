@@ -4897,16 +4897,11 @@ kill_me:
     if (!--ancilla_aux_timer[k]) {
       ancilla_aux_timer[k] = 1;
       uint8 r0 = kCaneSpark_Magic[link_magic_consumption];
-      bool half_magic = (enhanced_features1 & kFeatures1_AssistMagicCost) &&
-                        !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active;
-      // A one-unit drain cannot be halved; double its interval instead.
-      bool slow_drain = half_magic && r0 == 1;
-      if (half_magic && r0 > 1) r0 = (r0 + 1) / 2;
       if (!link_magic_power || (uint8)(r0 = link_magic_power - r0) >= 0x80)
         goto kill_me;
 
       if (sign8(--ancilla_G[k])) {
-        ancilla_G[k] = slow_drain ? 0x2f : 0x17;
+        ancilla_G[k] = 0x17;
         link_magic_power = r0;
       }
       if (filtered_joypad_H & 0x40)
