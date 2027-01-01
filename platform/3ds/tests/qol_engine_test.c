@@ -104,7 +104,16 @@ int main(int argc,char**argv){
  sprite_give_damage[0]=0;Sprite_ApplyCalculatedDamage(0,0x20);assert(sprite_give_damage[0]==2);
  enemy_damage_data[17]=0;sprite_give_damage[0]=0;Sprite_ApplyCalculatedDamage(0,0x9d);assert(sprite_give_damage[0]==0);
  enemy_damage_data[17]=old_damage_entry;
- assert(Qol_PageSize(kQolPageCount-1)==5);
+ assert(Qol_PageSize(kQolPageCount-2)==5&&Qol_PageSize(kQolPageCount-1)==2);
+ assert(Qol_PageFirst(kQolPageCount-1)==kQolAssistMagicRegen);
+ for(int tier=0;tier<3;tier++) {
+  link_magic_consumption=tier;link_magic_power=128;set(kQolAssistMagicCost,false);
+  assert(LinkCheckMagicCost(0)&&link_magic_power==128-(16>>tier));
+  Refund_Magic(0);assert(link_magic_power==128);
+  set(kQolAssistMagicCost,true);assert(LinkCheckMagicCost(0)&&link_magic_power==128-(8>>tier));
+  Refund_Magic(0);assert(link_magic_power==128);
+ }
+ link_magic_consumption=0;
  puts("OK fairies: ten hearts in pickups and automatic revival, original seven when off");
  uint16 original[1024],patched[1024],again[1024];unsigned changed=0;
  for(int s=0;s<128;s++) {

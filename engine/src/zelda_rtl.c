@@ -2818,7 +2818,7 @@ int InputStateReadFromFile() {
 
 #ifdef __3DS__
 // SDL_GetTicks is monotonic wall time; turbo does not accelerate refills.
-static bool AssistAmmoDue(bool enabled, uint32 now, uint32 *last, bool *started) {
+static bool AssistRefillDue(bool enabled, uint32 now, uint32 interval, uint32 *last, bool *started) {
   if (!enabled) {
     *started = false;
     return false;
@@ -2828,38 +2828,45 @@ static bool AssistAmmoDue(bool enabled, uint32 now, uint32 *last, bool *started)
     *last = now;
     return false;
   }
-  if ((uint32)(now - *last) < 10000)
+  if ((uint32)(now - *last) < interval)
     return false;
   *last = now;
   return true;
 }
 static void AssistRefillAmmo(bool replaying) {
-  static uint32 last_bombs, last_arrows;
-  static bool bombs_started, arrows_started;
+  static uint32 last_bombs, last_arrows, last_magic;
+  static bool bombs_started, arrows_started, magic_started;
   bool active = !replaying && !g_rando_slot_active &&
                 !(enhanced_features1 & kFeatures1_RandomizerActive) &&
                 link_health_current && (main_module_index == 7 || main_module_index == 9 ||
                 main_module_index == 11 || (main_module_index == 14 && submodule_index == 1));
   if (!active) {
-    bombs_started = arrows_started = false;
+    bombs_started = arrows_started = magic_started = false;
     return;
   }
   uint32 now = SDL_GetTicks();
   // Bombs have no independent ownership bit; a zero count may be restored.
   // Use the normal HUD refill path so zero-arrow bow tiers update correctly.
-  if (AssistAmmoDue((enhanced_features1 & kFeatures1_AssistBombs) != 0, now,
+  if (AssistRefillDue((enhanced_features1 & kFeatures1_AssistBombs) != 0, now, 10000,
                     &last_bombs, &bombs_started) && !is_archer_or_shovel_game &&
       !link_bomb_filler && link_item_bombs < Hud_MaxBombs()) {
     link_bomb_filler = 1;
     EmuSyncMemoryRegion(&link_bomb_filler, 1);
     StateRecorder_RecordPatchByte(&state_recorder, 0xf375, &link_bomb_filler, 1);
   }
-  if (AssistAmmoDue(link_item_bow && (enhanced_features1 & kFeatures1_AssistArrows), now,
+  if (AssistRefillDue(link_item_bow && (enhanced_features1 & kFeatures1_AssistArrows), now, 10000,
                     &last_arrows, &arrows_started) && !is_archer_or_shovel_game &&
       !archery_game_arrows_left && !link_arrow_filler && link_num_arrows < Hud_MaxArrows()) {
     link_arrow_filler = 1;
     EmuSyncMemoryRegion(&link_arrow_filler, 1);
     StateRecorder_RecordPatchByte(&state_recorder, 0xf376, &link_arrow_filler, 1);
+  }
+  if (AssistRefillDue((enhanced_features1 & kFeatures1_AssistMagicRegen) != 0, now, 5000,
+                      &last_magic, &magic_started) && link_magic_power < 128) {
+    unsigned next = link_magic_power + 4;
+    link_magic_power = next > 128 ? 128 : next;
+    EmuSyncMemoryRegion(&link_magic_power, 1);
+    StateRecorder_RecordPatchByte(&state_recorder, 0xf36e, &link_magic_power, 1);
   }
 }
 #endif

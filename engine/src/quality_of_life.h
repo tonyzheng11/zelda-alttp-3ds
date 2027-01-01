@@ -9,8 +9,8 @@ enum QolOption {
   kQolFairyHearts, kQolSwordPickup, kQolBrightRooms, kQolMuteBeep,
   kQolRepeatBlocks, kQolBombs99, kQolArrows99, kQolWallet9999,
   kQolInventory, kQolShovel, kQolMirror,
-  kQolAssistFairy, kQolAssistBombs, kQolAssistArrows, kQolAssistTime, kQolAssistSword, kQolCount,
-  kQolPageCount = 4,
+  kQolAssistFairy, kQolAssistBombs, kQolAssistArrows, kQolAssistTime, kQolAssistSword, kQolAssistMagicRegen, kQolAssistMagicCost, kQolCount,
+  kQolPageCount = 5,
   kQolLiveCount = kQolBombs99,
 };
 void Qol_LoadPreferences(const char *path);

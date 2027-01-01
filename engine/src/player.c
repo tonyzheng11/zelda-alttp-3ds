@@ -3635,6 +3635,22 @@ loc_87AD49:
   HandleIndoorCameraAndDoors();
 }
 
+static bool Link_AssistMagicCost(void) {
+  return (enhanced_features1 & kFeatures1_AssistMagicCost) &&
+         !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active;
+}
+
+static uint8 Link_CapeMagicInterval(void) {
+  unsigned ticks = MODS_U8(kCapeDepletionTimers, 0x87adbe)[link_magic_consumption];
+  if (Link_AssistMagicCost()) ticks *= 2;
+  return ticks > 255 ? 255 : ticks;
+}
+
+static uint8 Link_ItemMagicCost(uint8 x) {
+  uint8 cost = kLinkItem_MagicCosts[x * 3 + link_magic_consumption];
+  return Link_AssistMagicCost() ? (cost + 1) / 2 : cost;
+}
+
 void LinkItem_Cape() {  // 87adc1
   if (!link_cape_mode) {
     if (!sign8(--link_bunny_transform_timer)) {
@@ -3654,7 +3670,7 @@ void LinkItem_Cape() {  // 87adc1
     }
     player_handler_timer = 0;
     link_cape_mode = 1;
-    cape_decrement_counter = MODS_U8(kCapeDepletionTimers, 0x87adbe)[link_magic_consumption];
+    cape_decrement_counter = Link_CapeMagicInterval();
     link_bunny_transform_timer = 20;
     AncillaAdd_CapePoof(35, 4);
     Ancilla_Sfx2_Near(20);
@@ -3663,7 +3679,7 @@ void LinkItem_Cape() {  // 87adc1
     HaltLinkWhenUsingItems();
     link_direction &= ~0xf;
     if (!--cape_decrement_counter) {
-      cape_decrement_counter = MODS_U8(kCapeDepletionTimers, 0x87adbe)[link_magic_consumption];
+      cape_decrement_counter = Link_CapeMagicInterval();
       // Avoid magic underflow if an anti-fairy consumes magic.
       if (link_magic_power == 0 && (enhanced_features0 & kFeatures0_MiscBugFixes) ||
           !--link_magic_power) {
@@ -3716,7 +3732,7 @@ void Player_CheckHandleCapeStuff() {  // 87ae8f
     if (current_item_active == current_item_y) {
       if (--cape_decrement_counter)
         return;
-      cape_decrement_counter = MODS_U8(kCapeDepletionTimers, 0x87adbe)[link_magic_consumption];
+      cape_decrement_counter = Link_CapeMagicInterval();
       if (!link_magic_power || --link_magic_power)
         return;
     }
@@ -3874,7 +3890,7 @@ bool CheckYButtonPress() {  // 87b073
 }
 
 bool LinkCheckMagicCost(uint8 x) {  // 87b0ab
-  uint8 cost = kLinkItem_MagicCosts[x * 3 + link_magic_consumption];
+  uint8 cost = Link_ItemMagicCost(x);
   uint8 a = link_magic_power;
   if (a && (a -= cost) < 0x80) {
     link_magic_power = a;
@@ -3889,11 +3905,11 @@ bool LinkCheckMagicCost(uint8 x) {  // 87b0ab
 }
 
 void Refund_Magic(uint8 x) {  // 87b0e9
-  uint8 cost = kLinkItem_MagicCosts[x * 3 + link_magic_consumption];
+  uint8 cost = Link_ItemMagicCost(x);
 
   int new_magic = link_magic_power + cost;
   // Ensure magic can't overflow (for example the cane of somaria bug)
-  if (enhanced_features0 & kFeatures0_MiscBugFixes && new_magic >= 128)
+  if (((enhanced_features0 & kFeatures0_MiscBugFixes) || Link_AssistMagicCost()) && new_magic >= 128)
     new_magic = 128;
   link_magic_power = new_magic;
 }
