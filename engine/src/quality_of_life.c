@@ -27,7 +27,6 @@ static const uint32_t flags1[kQolCount] = {
   [kQolAssistArrows]=kFeatures1_AssistArrows, [kQolAssistTime]=kFeatures1_AssistTime,
   [kQolAssistSword]=kFeatures1_AssistSword,
   [kQolAssistMagicRegen]=kFeatures1_AssistMagicRegen, [kQolAssistMagicCost]=kFeatures1_AssistMagicCost,
-  [kQolAssistMagicDrain]=kFeatures1_AssistMagicDrain,
 };
 
 void Qol_LoadPreferences(const char *path) {
@@ -37,12 +36,13 @@ void Qol_LoadPreferences(const char *path) {
     FILE *file=fopen(path,"rb");
     if(file) {
       unsigned version,options;char tail;
+      const uint32_t legacy_drain_option = 1u << 22; // v5 preference bit
       if(fscanf(file,"Z3QOL %u %u %c",&version,&options,&tail)==2 &&
-         !(options & ~QOL_ALL)) {
-        const uint32_t magic_defaults=(1u << kQolAssistMagicRegen)|(1u << kQolAssistMagicCost)|(1u << kQolAssistMagicDrain);
-        if (version==5) selected=options;
-        // Older half-cost settings controlled Cape drain; preserve that choice.
-        else if (version==4) selected=options|((options & (1u << kQolAssistMagicCost)) ? (1u << kQolAssistMagicDrain) : 0);
+         !(options & ~(QOL_ALL | (version==5 ? legacy_drain_option : 0)))) {
+        const uint32_t magic_defaults=(1u << kQolAssistMagicRegen)|(1u << kQolAssistMagicCost);
+        if (version==6 || version==4) selected=options;
+        // Merge the two v5 toggles; keep the assist on if either was on.
+        else if (version==5) selected=(options & QOL_ALL)|((options & legacy_drain_option) ? (1u << kQolAssistMagicCost) : 0);
         else if (version==3) selected=options|magic_defaults;
         else if (version==2) selected=options|(1u << kQolAssistSword)|magic_defaults;
         else if (version==1 && !(options & QOL_ASSIST_MASK)) selected=options|QOL_ASSIST_MASK;
@@ -62,7 +62,7 @@ const char *Qol_Description(int option) { return UI_Text(kUi_QolDescFastSwitch+o
 bool Qol_SetOption(int option,bool enabled) {
   if(option<0||option>=kQolCount||!preferences_path[0])return false;
   uint32_t next=(selected&~(1u<<option))|(enabled?1u<<option:0);
-  char text[64];int len=snprintf(text,sizeof(text),"Z3QOL 5 %u\n",next);
+  char text[64];int len=snprintf(text,sizeof(text),"Z3QOL 6 %u\n",next);
   if(!FileStore_Write(preferences_path,text,(size_t)len))return false;
   selected=next;
   if(!Qol_NeedsRestart(option)) {
