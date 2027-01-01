@@ -47,6 +47,14 @@ int main(int argc,char**argv){
  assert(rename("qol.ini","qol.ini.replace.bak")==0);Qol_LoadPreferences("qol.ini");assert(Qol_Selected(kQolBombs99));
  FILE*f=fopen("qol.ini","wb");fputs("Z3QOL 1 4294967295\n",f);fclose(f);Qol_LoadPreferences("qol.ini");assert(!Qol_Selected(kQolBombs99));
  assert(!Qol_SetOption(-1,true)&&!Qol_SetOption(kQolCount,true));
+ // Migrate v4 preferences using its former Cape/half-cost choice.
+ f=fopen("qol.ini","wb");assert(f);fprintf(f,"Z3QOL 4 %u\n",1u<<kQolAssistMagicCost);fclose(f);
+ Qol_LoadPreferences("qol.ini");assert(Qol_Selected(kQolAssistMagicCost)&&Qol_Selected(kQolAssistMagicDrain));
+ assert(Qol_SetOption(kQolAssistMagicDrain,false));Qol_LoadPreferences("qol.ini");
+ assert(Qol_Selected(kQolAssistMagicCost)&&!Qol_Selected(kQolAssistMagicDrain));
+ f=fopen("qol.ini","wb");assert(f);fputs("Z3QOL 4 0\n",f);fclose(f);
+ Qol_LoadPreferences("qol.ini");assert(!Qol_Selected(kQolAssistMagicCost)&&!Qol_Selected(kQolAssistMagicDrain));
+ remove("qol.ini");Qol_LoadPreferences("qol.ini");
  Qol_LoadPreferences("/missing-qol-parent/qol.ini");bool old=Qol_Selected(kQolPegasus);assert(!Qol_SetOption(kQolPegasus,!old)&&Qol_Selected(kQolPegasus)==old);
  Qol_LoadPreferences("qol.ini");apply();assert(ZeldaLoadTestScenario(32));apply();
  uint8 bottles[4];memcpy(bottles,link_bottle_info,4);
@@ -104,15 +112,29 @@ int main(int argc,char**argv){
  sprite_give_damage[0]=0;Sprite_ApplyCalculatedDamage(0,0x20);assert(sprite_give_damage[0]==2);
  enemy_damage_data[17]=0;sprite_give_damage[0]=0;Sprite_ApplyCalculatedDamage(0,0x9d);assert(sprite_give_damage[0]==0);
  enemy_damage_data[17]=old_damage_entry;
- assert(Qol_PageSize(kQolPageCount-2)==5&&Qol_PageSize(kQolPageCount-1)==2);
+ assert(Qol_PageSize(kQolPageCount-2)==5&&Qol_PageSize(kQolPageCount-1)==3);
  assert(Qol_PageFirst(kQolPageCount-1)==kQolAssistMagicRegen);
+ // The new drain toggle is independent and live.
+ set(kQolAssistMagicCost,false);set(kQolAssistMagicDrain,true);
+ assert((enhanced_features1&kFeatures1_AssistMagicDrain)&&!(enhanced_features1&kFeatures1_AssistMagicCost));
  for(int tier=0;tier<3;tier++) {
   link_magic_consumption=tier;link_magic_power=128;set(kQolAssistMagicCost,false);
   assert(LinkCheckMagicCost(0)&&link_magic_power==128-(16>>tier));
   Refund_Magic(0);assert(link_magic_power==128);
   set(kQolAssistMagicCost,true);assert(LinkCheckMagicCost(0)&&link_magic_power==128-(8>>tier));
   Refund_Magic(0);assert(link_magic_power==128);
+  // Check the actual passive Cape drain at the three magic upgrade tiers.
+  uint8 old_active=current_item_active,old_y=current_item_y,old_cape=link_cape_mode,old_counter=cape_decrement_counter;
+  for(int enabled=0;enabled<2;enabled++) {
+   set(kQolAssistMagicDrain,enabled);link_magic_power=128;link_cape_mode=1;
+   current_item_active=current_item_y=19;cape_decrement_counter=1;
+   Player_CheckHandleCapeStuff();
+   assert(link_magic_power==127&&cape_decrement_counter==(tier?8:4)*(enabled?2:1));
+  }
+  current_item_active=old_active;current_item_y=old_y;link_cape_mode=old_cape;cape_decrement_counter=old_counter;
  }
+ set(kQolAssistMagicDrain,false);assert(!(enhanced_features1&kFeatures1_AssistMagicDrain)&&(enhanced_features1&kFeatures1_AssistMagicCost));
+ set(kQolAssistMagicDrain,true);
  link_magic_consumption=0;
  puts("OK fairies: ten hearts in pickups and automatic revival, original seven when off");
  uint16 original[1024],patched[1024],again[1024];unsigned changed=0;

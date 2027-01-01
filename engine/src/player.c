@@ -3642,7 +3642,9 @@ static bool Link_AssistMagicCost(void) {
 
 static uint8 Link_CapeMagicInterval(void) {
   unsigned ticks = MODS_U8(kCapeDepletionTimers, 0x87adbe)[link_magic_consumption];
-  if (Link_AssistMagicCost()) ticks *= 2;
+  if ((enhanced_features1 & kFeatures1_AssistMagicDrain) &&
+      !(enhanced_features1 & kFeatures1_RandomizerActive) && !g_rando_slot_active)
+    ticks *= 2;
   return ticks > 255 ? 255 : ticks;
 }
 
